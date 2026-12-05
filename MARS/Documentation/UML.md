@@ -1,67 +1,15 @@
-# UML Class Architecture — MARS: Planet Explorer
+# Active application structure
 
-```
-                        +---------------------------+
-                        |   <<abstract>>            |
-                        |      CelestialBody        |
-                        +---------------------------+
-                        | # name_: string           |
-                        | # radiusKm_: double       |
-                        | # massEarth_: double      |
-                        | # distanceFromSunMKm_     |
-                        | # visualColor_: Color     |
-                        | # totalBodiesCreated_: int| (static)
-                        +---------------------------+
-                        | + update(dt)*             |
-                        | + draw()*                 |
-                        | + displayInfo()*          |
-                        | + getCategory()*          |
-                        +---------------------------+
-                           ^ (virtual)          ^ (virtual)
-                  +--------+-----+        +-----+---------+
-                  | RotatableBody|        | OrbitableBody |
-                  +--------------+        +---------------+
-                  | # axialTilt  |        | # orbitalDays |
-                  | # rotPeriod  |        | # orbitSpeed  |
-                  | # rotAngle   |        | # orbitAngle  |
-                  +--------------+        +---------------+
-                     ^        ^              ^
-                     |        |              |
-           +---------+--+   +-+--------------+--+      +-----------------+
-           |    Star    |   |      Planet       |----->| <<interface>>   |
-           +------------+   +-------------------+      |   Explorable    |
-           | - tempK_   |   | - gravityMS2_     |      +-----------------+
-           | - sunTex_  |   | - temperatureC_   |      | + getLocation.. |
-           +------------+   | - locations_ <*>--+----->|   Location      |
-                            | - favourite_      |      +-----------------+
-                            +-------------------+      | - latitude_     |
-                                    ^                  | - longitude_    |
-                                    | (composition)    | + getSurfacePos |
-                            +-------+-------+          +-----------------+
-                            |  SolarSystem  |
-                            +---------------+
-                            | - sun_: Star  |
-                            | - planets_[8] |
-                            | - bodyPtrs_[9]| (polymorphic array)
-                            +---------------+
-                                    ^
-                                    | (composition)
-                            +-------+-------+
-                            |  Application  |
-                            +---------------+
-                            | - fileHandler_|---> FileHandler ---> PlanetMapper
-                            | - explorer_   |---> PlanetExplorer
-                            | - uiManager_  |---> UIManager
-                            +---------------+
+```text
+main()
+  └── SFMLApplication
+       ├── sf::RenderWindow / sf::View / sf::RenderTexture
+       ├── fonts and planet textures
+       ├── Screen + selected planet + comparison + settings state
+       ├── getPlanets() ── vector<Planet>
+       └── getLocations(name) ── vector<Location>
 ```
 
-## Relationships Summary
+`SFMLApplication::processEvents()` handles platform input. `handleClick()` changes the controller's state. `draw()` selects one screen drawing method, which uses the shared text, panel, button, and planet-image helpers. `Planet` and `Location` contain app data and do not draw themselves.
 
-- **Virtual Inheritance (Diamond Resolution)**: `RotatableBody` and `OrbitableBody` both inherit `virtual public CelestialBody`; `Planet` inherits both without duplicating `CelestialBody` members.
-- **Multiple Inheritance**: `Planet` inherits `RotatableBody`, `OrbitableBody`, and the `Explorable` interface.
-- **Composition**:
-  - `Application` owns `SolarSystem`, `PlanetExplorer`, `UIManager`, and `FileHandler`.
-  - `SolarSystem` owns `Star` and `std::array<Planet, 8>`.
-  - `Planet` owns `std::vector<Location>`.
-- **Association**: `PlanetExplorer` points to the active `Planet*` owned by `SolarSystem`.
-- **Friend / Mapper**: `PlanetMapper` and `FileHandler` are friends of `Planet` for clean serialization/deserialization without exposing mutable internal state publicly.
+The existing raylib class hierarchy files are retained from the starter project but are not part of the active SFML CMake target. See `OOP_Explanation.md` for viva notes on the code that currently builds.

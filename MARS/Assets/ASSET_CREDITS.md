@@ -1,6 +1,6 @@
 # Asset Credits & Provenance
 
-All image assets bundled in `Assets/` are **offline, procedurally synthesized astronomical surface maps and UI textures** generated specifically for **MARS — Planet Explorer** so that every planet has a unique, deterministic, offline-ready visual surface without relying on external URLs or placeholder reuse.
+The planet maps, Earth cloud layer, ring textures, backdrop, and glow in `Assets/` are the existing **offline, procedurally synthesized artwork** supplied with this project. They are not NASA photographs or verified scientific basemaps. They are local illustrative assets and require no runtime network access.
 
 ## Included Files
 
@@ -26,6 +26,10 @@ All image assets bundled in `Assets/` are **offline, procedurally synthesized as
 
 ### `Assets/Icons/`
 - `app_icon.png` (256x256 RGBA) — Minimal white/terracotta orbital planet emblem
+
+## Landing-page reference
+
+The original UI reference image in `../public/assets/aistudio/Mars_b82fd755.jpg` is used only to guide the landing-page layout. Its creator/license metadata was not present in this repository; it is not copied into the executable assets or presented as planet artwork.
 
 ## Replacing With NASA / Public-Domain Imagery
 

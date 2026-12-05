@@ -1,21 +1,26 @@
-# OOP Concepts & Viva Guide — MARS: Planet Explorer
+# OOP Concepts & Viva Notes — active SFML application
 
-This guide maps every required C++ OOP concept directly to its exact class and file location so it can be demonstrated and explained clearly.
+The active CMake target is the native SFML app in `Source/main.cpp`, `Source/SFMLApplication.cpp`, and `Source/PlanetData.cpp`. Older raylib-oriented examples remain in the repository, but CMake does not compile them.
 
-| OOP Concept | Where Implemented | Explanation |
+| Concept | Where to point | Simple explanation |
 |---|---|---|
-| **Classes & Objects** | `CelestialBody`, `Planet`, `Star`, `Location`, `SolarSystem`, `PlanetExplorer`, `UIManager`, `Application`, `FileHandler`, `PlanetMapper` | Each class has a single clear responsibility across `Headers/` and `Source/`. |
-| **Encapsulation** | `Headers/Location.h`, `Headers/Planet.h`, `Headers/CelestialBody.h` | Data members are `private`/`protected`; setters validate bounds (e.g., latitude `[-90, 90]`, positive radius/gravity) and throw `DataParseException` on invalid values. |
-| **Abstraction & Pure Virtual Functions** | `Headers/CelestialBody.h`, `Headers/Explorable.h` | `CelestialBody` defines pure virtual `update()`, `draw()`, `displayInfo()`, and `getCategory()`; `Explorable` defines the location-container contract. |
-| **Constructors & Destructors** | `Source/Planet.cpp`, `Source/Star.cpp`, `Source/PlanetExplorer.cpp` | Default, parameterized, and copy constructors initialize members safely; virtual destructors unload GPU textures (`UnloadTexture` / `UnloadModel`) automatically via RAII. |
-| **Static Members** | `CelestialBody::totalBodiesCreated_`, `Planet::totalPlanetsCount_`, `Planet::EARTH_GRAVITY_MS2`, `Planet::AU_IN_MILLION_KM` | Track active instances across inheritance/copies and store shared astronomical constants. |
-| **Arrays of Objects** | `std::array<Planet, 8> planets_` & `std::array<CelestialBody*, 9> bodyPointers_` in `Headers/SolarSystem.h` | Stores all 8 planets as contiguous objects and iterates over base pointers polymorphically. |
-| **Inheritance & Overriding** | `Star : public RotatableBody`, `Planet : public RotatableBody, public OrbitableBody, public Explorable` | Derived classes override `update()`, `draw()`, `displayInfo()`, and `getCategory()`. |
-| **Multiple Inheritance & Diamond Problem** | `Headers/CelestialBody.h` & `Headers/Planet.h` | `RotatableBody` and `OrbitableBody` both inherit `public virtual CelestialBody`. Because of `virtual` inheritance, `Planet` contains only **one** shared `CelestialBody` subobject (no ambiguity on `getName()` or `radiusKm_`). |
-| **Composition, Aggregation & Association** | `Application`, `SolarSystem`, `Planet`, `PlanetExplorer` | `Application` composes subsystems; `Planet` composes `std::vector<Location>`; `PlanetExplorer` associates with `Planet*` without owning its lifetime. |
-| **Friend Functions & Classes** | `friend class PlanetMapper;`, `friend class FileHandler;`, `friend std::ostream& operator<<(...)` in `Headers/Planet.h` | Allows `PlanetMapper` and stream operators to read/write private planet fields directly. |
-| **Compile-Time Polymorphism (Function & Operator Overloading)** | `Location::setCoordinates(double, double)` vs `setCoordinates(const std::string&)`; `PlanetExplorer::focusOn(...)`; `FileHandler::save(...)`; `Planet::operator==`, `<`, `<<`, `>>` | Resolved at compile time by parameter types and operator signatures. |
-| **Runtime Polymorphism & `dynamic_cast`** | `SolarSystem::update()` & `SolarSystem::printSystemTelemetryToStream()` in `Source/SolarSystem.cpp` | Iterates `CelestialBody*` calling virtual `update()`, and uses `dynamic_cast<const Star*>` / `dynamic_cast<const Planet*>` to inspect concrete runtime types. |
-| **`static_cast`** | Throughout `Source/UIManager.cpp`, `Source/PlanetExplorer.cpp`, `Source/Location.cpp` | Safe explicit conversions between `int`, `float`, `std::size_t`, and `unsigned char`. |
-| **Exception Handling & Custom Exceptions** | `Headers/AppExceptions.h`, `Source/FileHandler.cpp`, `Source/Application.cpp` | Custom hierarchy (`AppException`, `FileIOException`, `DataParseException`, `AssetLoadException`, `InvalidSelectionException`) catches missing/corrupt files cleanly and falls back to built-in planet defaults. |
-| **File Handling, Serialization & Mapper** | `Source/FileHandler.cpp`, `Headers/PlanetMapper.h`, `Data/*.txt` | `PlanetMapper` maps pipe-delimited records <-> `Planet`/`Location` domain objects <-> `PlanetSummaryDTO`; `FileHandler` persists favourites and settings offline. |
+| Classes and objects | `SFMLApplication`, `Planet`, `Location` | The app controller is an object; each planet/location record is a model object. |
+| Encapsulation | `SFMLApplication` private members | Current screen, selected planet, settings, assets, and window stay inside the controller. Other code uses its public `run()` entry point. |
+| Composition | `SFMLApplication` has an `sf::RenderWindow`, `sf::View`, fonts, textures, and state | The app is built from smaller owned parts. |
+| Structs / data models | `PlanetData.h` | `Planet` stores scientific display facts and its image path; `Location` stores a point's description and schematic normalized map position. |
+| Enum navigation | `enum class Screen` | The active screen is one of a fixed set of named values, avoiding magic numbers. |
+| Collections | `getPlanets()` / `getLocations()` | Vectors hold the eight planets and per-world locations, which the screens iterate over. |
+| Reusable functions | `text`, `panel`, `button`, `planetImage`, and screen draw methods | Shared visual parts are drawn consistently rather than duplicated in each screen. |
+| Input and state | `processEvents`, `handleClick`, `selectPlanet` | Events are translated into state changes; drawing reads that state. |
+| Asset fallback | `loadAssets`, `planetImage` | Font files are tried in order; absent planet images get a visible shape/text fallback rather than an exception. |
+
+## Walk-through for a viva
+
+1. `main()` creates one `SFMLApplication` and calls `run()`.
+2. The controller owns the SFML window, current `Screen`, selected planet, settings, and loaded textures.
+3. `PlanetData.cpp` returns the local planet and location collections. No server or runtime download is involved.
+4. The event loop handles window, keyboard, text-entry, wheel, and mouse events; `handleClick()` changes controller state.
+5. `draw()` dispatches to a screen-specific drawing function. Shared helpers handle labels, panels, buttons, and contained planet images.
+6. `Planet` and `Location` are simple domain models rather than UI widgets. This makes the educational data easy to replace or test.
+
+The map-like explorer is an illustrative 2D texture with schematic markers, not a real satellite map or 3D terrain engine. Settings are session-only.

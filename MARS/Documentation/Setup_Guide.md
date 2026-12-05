@@ -1,48 +1,45 @@
-# Setup & Build Guide (Windows / Visual Studio 2022)
+# Build & Run — MARS Planet Explorer
 
-## Prerequisites
+## Requirements
 
-- **Windows 10 / 11 (64-bit)**
-- **Microsoft Visual Studio 2022 Community Edition** with the **"Desktop development with C++"** workload installed (includes MSVC v143, Windows 10/11 SDK, and CMake tools).
+- Windows 10/11 (64-bit)
+- Visual Studio 2022 or newer with **Desktop development with C++**, CMake tools, and a Windows SDK
+- CMake 3.28 or newer (required by the pinned SFML 3.1.0 release)
 
----
+The app is a C++17 SFML 3.1.0 desktop program. CMake first looks for **exactly SFML 3.1.0**. When it is not installed, it downloads the official SFML Git tag `3.1.0` at configure time and builds the required Graphics, Window, and System components. The first configure needs internet; normal program use is offline.
 
-## Option A — Recommended: Open Folder in Visual Studio 2022 (CMake Auto-Fetch)
+## Recommended: Open Folder in Visual Studio
 
-This requires zero manual library downloads; Visual Studio automatically downloads and builds **raylib 5.5**:
+1. Open Visual Studio and choose **Open a local folder**.
+2. Select the `MARS/` directory (the one containing `CMakeLists.txt`).
+3. Let CMake configure; the first configure may take time while SFML is fetched and built.
+4. Choose `MARS` as the startup target and select an x64 configuration.
+5. Build and run with **F5** or **Ctrl+F5**.
 
-1. Open **Visual Studio 2022**.
-2. Click **Open a local folder** and select the `MARS/` directory.
-3. Visual Studio detects `CMakeLists.txt` and automatically configures the project (fetching raylib 5.5 on first configure).
-4. Wait for CMake generation to finish (`CMake generation finished`).
-5. In the top toolbar, select `MARS.exe` as the startup item and press **F5** (or **Ctrl+F5**) to build and launch.
+The CMake post-build step copies `Assets/` beside the executable. The program also knows the source asset directory at build time as a fallback. No runtime network access is used.
 
-*Or from Developer PowerShell for VS 2022:*
+## Developer PowerShell
+
+From the `MARS/` directory:
+
 ```powershell
-cd MARS
-cmake -B build -G "Visual Studio 17 2022" -A x64
+cmake -S . -B build -G "Visual Studio 17 2022" -A x64
 cmake --build build --config Release
+ctest --test-dir build -C Release --output-on-failure
 .\build\Release\MARS.exe
 ```
 
----
+For a Debug build, replace `Release` with `Debug` in the build, test, and run paths. If SFML 3.1.0 is installed in a location CMake can find, no FetchContent step is needed.
 
-## Option B — Open `MARS.sln` Directly (with vcpkg or Local raylib)
+## Linux developer build (optional)
 
-### Using vcpkg (Built into Visual Studio 2022)
-1. Enable vcpkg manifest mode (already configured in `MARS.vcxproj` via `<VcpkgEnableManifest>true</VcpkgEnableManifest>` and `vcpkg.json`).
-2. Open `MARS.sln` in Visual Studio 2022.
-3. Select **Debug | x64** or **Release | x64** and press **Ctrl+Shift+B** to build (`vcpkg` installs `raylib` automatically).
+SFML's window layer requires the platform's normal graphics/window development packages. Install those with your distribution, then use:
 
-### Using Precompiled raylib 5.x Windows Binaries
-1. Download the `raylib-5.5_win64_msvc16.zip` release from the official raylib GitHub releases page.
-2. Extract it into `MARS/ThirdParty/raylib/` so that:
-   - `MARS/ThirdParty/raylib/include/raylib.h` exists
-   - `MARS/ThirdParty/raylib/lib/raylib.lib` exists
-3. Open `MARS.sln`, choose **Release | x64**, and press **F5**.
+```sh
+cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
+cmake --build build
+ctest --test-dir build --output-on-failure
+./build/MARS
+```
 
----
-
-## Verifying Offline Operation
-
-After building, verify that `Assets/` and `Data/` exist next to `MARS.exe` (both `CMakeLists.txt` and `MARS.vcxproj` copy them automatically via post-build steps). No internet connection is required to run the application.
+The application is aimed at Windows; Linux instructions are only for development/testing.

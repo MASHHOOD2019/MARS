@@ -1,29 +1,53 @@
 # MARS — Planet Explorer
 
-A native **C++17** and **raylib 5.x** Windows desktop application for exploring all eight planets of the Solar System, featuring a cinematic showcase landing page, an interactive orbital solar system, and a Google Earth-inspired 3D planetary globe explorer.
+A native **Windows desktop application** written in **C++17** with **SFML 3.1.0**. It is a local, offline-at-runtime learning project; it has no web view, server, login, or network data service.
 
-## Key Features
+The landing screen follows the supplied Mars menu screenshot stored at `../public/assets/aistudio/Mars_b82fd755.jpg`. The existing planet texture artwork is reused from `Assets/Planets/`.
 
-- **Cinematic Planetary Showcase (Home)**: Reference-inspired dark space interface with twinkling starfield, real-time rotating 3D hero planet, smooth previous/next navigation across all 8 planets (default: Mars), side planet previews, and 6 dynamic telemetry widgets.
-- **Interactive Solar System**: Animated Sun and 8 planets along orbital ellipses with speed control, pause/resume, orbit/label toggles, zoom, and click-to-inspect selection.
-- **3D Planet Explorer**: Real-time textured 3D spheres with smooth left-drag rotation, inertia, scroll zoom, right-click/R camera reset, search/filterable discovery locations, and latitude/longitude 3D markers.
-- **Special Earth Exploration Mode**: Detailed continents/oceans surface map, toggleable rotating cloud layer, and 6 curated geographical landmarks.
-- **Saturn & Uranus Ring Systems**: Custom 3D radial ring meshes with alpha-blended ring textures.
-- **Planet Information & Comparison**: 7 visual telemetry widgets (gravity, temperature, atmosphere, size vs Earth, distance, moons, facts) plus side-by-side comparison bars.
-- **Offline Persistence**: Local text serialization for planets, discovery sites, favourites, and settings in `Data/`.
+## What works in this version
 
-## Project Structure
+- **Home:** Mars is selected on launch; use the arrow keys or the on-screen previews/arrows to change planets. `VIEW MORE` opens the dossier.
+- **Solar System:** click a planet, pause/resume its schematic orbit animation, and change its speed. Planet sizes and distances are explicitly schematic.
+- **Planet dossier:** switch planets, read the same set of facts for each planet, and open its explorer or a comparison.
+- **Planet explorer:** search each world's local list of educational points, select list entries or map markers, focus a location, zoom, reset, and use the mouse wheel. It is an illustrative 2D texture view, not a live map or 3D terrain model.
+- **Comparison:** choose two different planets and compare aligned measurements and labelled bars.
+- **Settings/About:** animation, metric/imperial display, Earth cloud overlay, night tint, keyboard help, and an explanation of the simplified explorer. Settings last for the current session only.
+- **Resizing:** a fixed logical layout is letterboxed rather than stretched. The app tries Segoe UI/Arial on Windows and common sans-serif fonts on Linux.
 
-- `MARS.sln` / `MARS.vcxproj` — Visual Studio 2022 Community Edition solution
-- `CMakeLists.txt` — CMake build configuration with automatic raylib 5.5 FetchContent fallback
-- `vcpkg.json` — Manifest for automatic raylib installation via vcpkg
-- `Headers/` — C++17 OOP class declarations
-- `Source/` — C++17 implementation files
-- `Assets/` — Local offline planetary textures, clouds, rings, backdrop, and app icon
-- `Data/` — Local delimited databases (`planets.txt`, `locations.txt`, `favourites.txt`, `settings.txt`)
-- `Documentation/` — `UML.md`, `OOP_Explanation.md`, `Setup_Guide.md`
-- `Tests/` — C++17 unit tests for OOP hierarchy, spherical math, mapper, and file handling
+Use the top navigation or the `MENU` control to move between screens. Press `Escape` to return Home; from Home it closes the window. On Home, `Left`/`Right` change planets and `Enter` opens the dossier. Press `Space` in the solar-system screen to pause/resume.
 
-## Quick Start (Visual Studio 2022)
+## Build with Visual Studio 2022+
 
-See `Documentation/Setup_Guide.md` for full step-by-step instructions using either **Visual Studio CMake**, **vcpkg**, or **manual raylib 5.x binaries**.
+1. Install Visual Studio with **Desktop development with C++**, CMake tools (CMake 3.28+), and a Windows SDK.
+2. Open the `MARS/` folder in Visual Studio (**Open a local folder**). Do not open the old solution as the recommended workflow; the project uses CMake.
+3. Select the `MARS` startup target and a configuration (for example, `x64-Release`), then build and run.
+4. On first CMake configure, if exact SFML 3.1.0 is not already available, CMake fetches the pinned SFML 3.1.0 release. The first configure therefore needs internet access. Running the built app does not.
+
+From a Developer PowerShell in the `MARS/` directory:
+
+```powershell
+cmake -S . -B build -G "Visual Studio 17 2022" -A x64
+cmake --build build --config Release
+ctest --test-dir build -C Release --output-on-failure
+.\build\Release\MARS.exe
+```
+
+CMake copies `Assets/` beside the executable. Asset lookup also has a source-tree fallback. To use an existing package, CMake accepts **exactly SFML 3.1.0**; otherwise it fetches that release. See `Documentation/Setup_Guide.md` for details.
+
+## Project layout
+
+- `CMakeLists.txt` — C++17 CMake target, exact SFML release, tests, and asset copying.
+- `Source/main.cpp`, `SFMLApplication.cpp` — native window, controller state, event handling, and screen drawing.
+- `Headers/PlanetData.h`, `Source/PlanetData.cpp` — the `Planet` and `Location` models and the local collections.
+- `Assets/Planets/` — supplied local planet textures and Earth cloud layer.
+- `Data/` — original editable delimited data and settings files retained from the starter project.
+- `Documentation/` — build, data-source, and OOP notes.
+- `Tests/planet_data_tests.cpp` — small checks for the local model.
+
+The original raylib-based implementation files remain in the repository as preserved project history, but are **not compiled by the current SFML CMake target**. The active target is the new SFML application described above.
+
+## Scientific data and image notes
+
+The model uses rounded reference values. Distances are mean orbital distances in AU; diameters are equatorial diameters; day lengths are hours (absolute values are displayed, and retrograde rotation is noted in the source data); orbital periods are Earth days; temperature values are approximate Celsius averages. Moon counts are a dated starter-data snapshot and can change. Source URLs and cautions are in [`DATA_SOURCES.md`](DATA_SOURCES.md).
+
+The existing planet maps are credited in [`Assets/ASSET_CREDITS.md`](Assets/ASSET_CREDITS.md); they are not represented as NASA imagery. The landing screenshot is used as a layout reference only. No new third-party image was downloaded.
