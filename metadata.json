@@ -1,0 +1,6 @@
+{
+  "name": "MARS - Planet Explorer",
+  "description": "Native C++17 and raylib 5.x Windows desktop 3D planetary explorer and solar system visualizer for Visual Studio 2022.",
+  "requestFramePermissions": [],
+  "majorCapabilities": []
+}

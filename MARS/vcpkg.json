@@ -1,0 +1,9 @@
+{
+  "$schema": "https://raw.githubusercontent.com/microsoft/vcpkg-tool/main/docs/vcpkg.schema.json",
+  "name": "mars-planet-explorer",
+  "version": "1.0.0",
+  "description": "MARS - Planet Explorer: Native C++17 and raylib 5.x 3D planetary exploration desktop app",
+  "dependencies": [
+    "raylib"
+  ]
+}

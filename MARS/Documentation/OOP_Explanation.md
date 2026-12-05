@@ -1,0 +1,21 @@
+# OOP Concepts & Viva Guide — MARS: Planet Explorer
+
+This guide maps every required C++ OOP concept directly to its exact class and file location so it can be demonstrated and explained clearly.
+
+| OOP Concept | Where Implemented | Explanation |
+|---|---|---|
+| **Classes & Objects** | `CelestialBody`, `Planet`, `Star`, `Location`, `SolarSystem`, `PlanetExplorer`, `UIManager`, `Application`, `FileHandler`, `PlanetMapper` | Each class has a single clear responsibility across `Headers/` and `Source/`. |
+| **Encapsulation** | `Headers/Location.h`, `Headers/Planet.h`, `Headers/CelestialBody.h` | Data members are `private`/`protected`; setters validate bounds (e.g., latitude `[-90, 90]`, positive radius/gravity) and throw `DataParseException` on invalid values. |
+| **Abstraction & Pure Virtual Functions** | `Headers/CelestialBody.h`, `Headers/Explorable.h` | `CelestialBody` defines pure virtual `update()`, `draw()`, `displayInfo()`, and `getCategory()`; `Explorable` defines the location-container contract. |
+| **Constructors & Destructors** | `Source/Planet.cpp`, `Source/Star.cpp`, `Source/PlanetExplorer.cpp` | Default, parameterized, and copy constructors initialize members safely; virtual destructors unload GPU textures (`UnloadTexture` / `UnloadModel`) automatically via RAII. |
+| **Static Members** | `CelestialBody::totalBodiesCreated_`, `Planet::totalPlanetsCount_`, `Planet::EARTH_GRAVITY_MS2`, `Planet::AU_IN_MILLION_KM` | Track active instances across inheritance/copies and store shared astronomical constants. |
+| **Arrays of Objects** | `std::array<Planet, 8> planets_` & `std::array<CelestialBody*, 9> bodyPointers_` in `Headers/SolarSystem.h` | Stores all 8 planets as contiguous objects and iterates over base pointers polymorphically. |
+| **Inheritance & Overriding** | `Star : public RotatableBody`, `Planet : public RotatableBody, public OrbitableBody, public Explorable` | Derived classes override `update()`, `draw()`, `displayInfo()`, and `getCategory()`. |
+| **Multiple Inheritance & Diamond Problem** | `Headers/CelestialBody.h` & `Headers/Planet.h` | `RotatableBody` and `OrbitableBody` both inherit `public virtual CelestialBody`. Because of `virtual` inheritance, `Planet` contains only **one** shared `CelestialBody` subobject (no ambiguity on `getName()` or `radiusKm_`). |
+| **Composition, Aggregation & Association** | `Application`, `SolarSystem`, `Planet`, `PlanetExplorer` | `Application` composes subsystems; `Planet` composes `std::vector<Location>`; `PlanetExplorer` associates with `Planet*` without owning its lifetime. |
+| **Friend Functions & Classes** | `friend class PlanetMapper;`, `friend class FileHandler;`, `friend std::ostream& operator<<(...)` in `Headers/Planet.h` | Allows `PlanetMapper` and stream operators to read/write private planet fields directly. |
+| **Compile-Time Polymorphism (Function & Operator Overloading)** | `Location::setCoordinates(double, double)` vs `setCoordinates(const std::string&)`; `PlanetExplorer::focusOn(...)`; `FileHandler::save(...)`; `Planet::operator==`, `<`, `<<`, `>>` | Resolved at compile time by parameter types and operator signatures. |
+| **Runtime Polymorphism & `dynamic_cast`** | `SolarSystem::update()` & `SolarSystem::printSystemTelemetryToStream()` in `Source/SolarSystem.cpp` | Iterates `CelestialBody*` calling virtual `update()`, and uses `dynamic_cast<const Star*>` / `dynamic_cast<const Planet*>` to inspect concrete runtime types. |
+| **`static_cast`** | Throughout `Source/UIManager.cpp`, `Source/PlanetExplorer.cpp`, `Source/Location.cpp` | Safe explicit conversions between `int`, `float`, `std::size_t`, and `unsigned char`. |
+| **Exception Handling & Custom Exceptions** | `Headers/AppExceptions.h`, `Source/FileHandler.cpp`, `Source/Application.cpp` | Custom hierarchy (`AppException`, `FileIOException`, `DataParseException`, `AssetLoadException`, `InvalidSelectionException`) catches missing/corrupt files cleanly and falls back to built-in planet defaults. |
+| **File Handling, Serialization & Mapper** | `Source/FileHandler.cpp`, `Headers/PlanetMapper.h`, `Data/*.txt` | `PlanetMapper` maps pipe-delimited records <-> `Planet`/`Location` domain objects <-> `PlanetSummaryDTO`; `FileHandler` persists favourites and settings offline. |

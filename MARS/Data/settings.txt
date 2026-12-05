@@ -1,0 +1,6 @@
+starfield=1
+autoRotate=1
+rotationSpeed=0.35
+earthClouds=1
+showLabels=1
+showOrbits=1
